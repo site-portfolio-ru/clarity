@@ -536,7 +536,7 @@
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Что делать прямо сейчас? Выберите симптомы</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Нажмите на свою ситуацию — покажем конкретные шаги и кликабельные ссылки на нужные препараты</p>
           </div>
-          <button type="button" id="clearMedSitBtn" class="hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-lilac-100 dark:bg-lilac-900/60 text-lilac-700 dark:text-lilac-200 hover:bg-lilac-200 transition-colors">Свернуть</button>
+          <button type="button" id="clearMedSitBtn" class="hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-lilac-100 dark:bg-lilac-900/60 text-lilac-700 dark:text-lilac-200 hover:bg-lilac-200 transition-colors">Закрыть план</button>
         </div>
         <div id="medkitSituationsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
         <div class="mt-3 flex justify-center">
@@ -563,7 +563,7 @@
             </h3>
           </div>
           <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Инструменты аптечки">
-            <button type="button" data-tool-tab="none" class="tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lilac-100 dark:bg-[#231c3a] text-lilac-800 dark:text-lilac-200 border border-lilac-200/80 dark:border-lilac-800/70 transition-all">Свернуть</button>
+            <button type="button" data-tool-tab="none" class="hidden tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lilac-100 dark:bg-[#231c3a] text-lilac-800 dark:text-lilac-200 border border-lilac-200/80 dark:border-lilac-800/70 transition-all">Свернуть</button>
             <button type="button" data-tool-tab="calc" class="tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#221c38] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 hover:border-emerald-400 transition-all">⚖️ Детская доза (кг)</button>
             <button type="button" data-tool-tab="compat" class="tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#221c38] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 hover:border-amber-400 transition-all">⚡ Можно ли вместе?</button>
             <button type="button" data-tool-tab="checklist" class="tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#221c38] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 hover:border-lilac-400 transition-all">✅ Чек-лист аптечки</button>
@@ -4008,6 +4008,11 @@
       if (String(state.openModalId).startsWith('mlm-')) {
         const comp = MLM_COMPANIES.find((c) => c.id === state.openModalId);
         if (comp) renderMlmModal(comp, resetScroll);
+        return;
+      }
+      if (String(state.openModalId).startsWith('sit-')) {
+        const sit = MEDKIT_SITUATIONS.find((s) => s.id === state.openModalId);
+        if (sit) renderSituationModal(sit, resetScroll);
         return;
       }
       if (String(state.openModalId).startsWith('med-')) {
@@ -15689,7 +15694,68 @@
     }
 
     let medSituationsExpanded = false;
+    let returnSituationId = null;
     const TOP_MED_SIT_IDS = ['sit-377', 'sit-throat', 'sit-pain', 'sit-poison'];
+
+    function smoothScrollToEl(el) {
+      if (!el) return;
+      requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const rawTop = rect.top + window.scrollY;
+        const goingDown = rawTop > window.scrollY + 10;
+        const hdr = document.getElementById('siteHeader');
+        const hdrH = (hdr && !hdr.classList.contains('header-hidden')) ? Math.ceil(hdr.getBoundingClientRect().height) : 0;
+        const offset = goingDown ? 20 : Math.max(84, hdrH + 16);
+        window.scrollTo({ top: Math.max(0, rawTop - offset), behavior: 'smooth' });
+      });
+    }
+
+    function renderSituationModal(sit, resetScroll) {
+      modalBookmarkBtn.classList.add('hidden');
+      modalTitle.textContent = sit.title;
+      modalSubtitle.textContent = sit.sub || sit.subtitle || '';
+      modalBadges.innerHTML = `
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lilac-600 text-white">Живая ситуация</span>
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lilac-100 dark:bg-lilac-900/70 text-lilac-800 dark:text-lilac-200">${escapeHtml(sit.badge)}</span>
+      `;
+      const retSit = returnSituationId ? MEDKIT_SITUATIONS.find((s) => s.id === returnSituationId) : null;
+      const backToSitHtml = retSit ? `
+        <button type="button" data-return-sit="${escapeHtml(retSit.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-lilac-100/90 dark:bg-lilac-900/70 text-lilac-800 dark:text-lilac-200 hover:bg-lilac-200 dark:hover:bg-lilac-800 transition-colors max-w-full">
+          <span>←</span>
+          <span class="truncate">Назад к плану: ${escapeHtml(retSit.title)}</span>
+        </button>
+      ` : '';
+      modalBody.innerHTML = `
+        <div class="space-y-4">
+          ${backToSitHtml}
+          <div class="rounded-2xl p-4 sm:p-5 bg-lilac-50/70 dark:bg-[#1e1833] border border-lilac-200/80 dark:border-lilac-800/70 space-y-3.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 dark:text-lilac-300">Пошаговый план действий</div>
+            <ol class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              ${sit.steps.map((st, idx) => `
+                <li class="flex items-start gap-2.5">
+                  <span class="shrink-0 w-5 h-5 rounded-full bg-lilac-600 text-white text-[11px] font-bold flex items-center justify-center mt-0.5">${idx + 1}</span>
+                  <div class="leading-relaxed">${linkifyMedText(st)}</div>
+                </li>
+              `).join('')}
+            </ol>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Нажмите на любой выделенный препарат — откроется его подробный разбор, а кнопкой сверху можно сразу вернуться к этому плану.</p>
+          </div>
+
+          <div class="rounded-2xl p-3.5 sm:p-4 bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-900/60 text-xs sm:text-sm text-rose-900 dark:text-rose-200 leading-relaxed">
+            <span class="font-extrabold">Когда срочно к врачу:</span> ${escapeHtml(sit.redFlag)}
+          </div>
+        </div>
+      `;
+
+      detailModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (resetScroll) {
+        const modalScrollArea = detailModal.querySelector('.overflow-y-auto');
+        if (modalScrollArea) modalScrollArea.scrollTop = 0;
+        modalBody.scrollTop = 0;
+      }
+      refreshIcons();
+    }
 
     function renderMedkitSituations() {
       const grid = document.getElementById('medkitSituationsGrid');
@@ -15699,10 +15765,6 @@
       const toggleLbl = document.getElementById('toggleMedSitLabel');
       const toggleArr = document.getElementById('toggleMedSitArrow');
       if (!grid || !detail) return;
-
-      if (activeMedSituation && !TOP_MED_SIT_IDS.includes(activeMedSituation)) {
-        medSituationsExpanded = true;
-      }
 
       const visibleSits = medSituationsExpanded
         ? MEDKIT_SITUATIONS
@@ -15756,9 +15818,12 @@
         detail.classList.remove('hidden');
         detail.innerHTML = `
           <div class="rounded-2xl p-4 sm:p-5 bg-lilac-50/70 dark:bg-[#1e1833] border border-lilac-200/80 dark:border-lilac-800/70 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(cur.title)}</h3>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lilac-200/70 dark:bg-lilac-900 text-lilac-800 dark:text-lilac-200">${escapeHtml(cur.badge)}</span>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(cur.title)}</h3>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lilac-200/70 dark:bg-lilac-900 text-lilac-800 dark:text-lilac-200">${escapeHtml(cur.badge)}</span>
+              </div>
+              <button type="button" data-close-med-sit aria-label="Закрыть план" class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center bg-white/80 dark:bg-[#151125] text-slate-500 dark:text-slate-300 border border-lilac-200/80 dark:border-lilac-800/70 hover:bg-lilac-100 dark:hover:bg-lilac-900/60 hover:text-lilac-700 dark:hover:text-white transition-colors text-base leading-none">&times;</button>
             </div>
             <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
               ${cur.steps.map((st, idx) => `
@@ -16069,14 +16134,21 @@
 
     function initMedkitEvents() {
       document.addEventListener('click', (e) => {
+        const retSitBtn = e.target.closest('[data-return-sit]');
+        if (retSitBtn) {
+          const sid = retSitBtn.dataset.returnSit;
+          returnSituationId = null;
+          openModal(sid);
+          return;
+        }
         const sitBtn = e.target.closest('[data-med-sit]');
         if (sitBtn) {
           const sid = sitBtn.dataset.medSit;
-          activeMedSituation = activeMedSituation === sid ? null : sid;
-          renderMedkitSituations();
+          returnSituationId = null;
+          openModal(sid);
           return;
         }
-        if (e.target.closest('#clearMedSitBtn')) {
+        if (e.target.closest('#clearMedSitBtn') || e.target.closest('[data-close-med-sit]')) {
           activeMedSituation = null;
           renderMedkitSituations();
           return;
@@ -16118,6 +16190,11 @@
         }
         const card = e.target.closest('[data-medkit-open]');
         if (card) {
+          if (String(state.openModalId || '').startsWith('sit-')) {
+            returnSituationId = state.openModalId;
+          } else if (!e.target.closest('#detailModal')) {
+            returnSituationId = null;
+          }
           openModal(card.dataset.medkitOpen);
         }
       });
@@ -16654,6 +16731,7 @@
 
     function closeModal() {
       state.openModalId = null;
+      returnSituationId = null;
       modalBody.scrollTop = 0;
       renderModal(false);
     }
@@ -16887,18 +16965,8 @@
         const sid = sitBtn.dataset.dropdownSit;
         searchDropdown.classList.add('hidden');
         if (searchInput) searchInput.blur();
-        if (state.activeTab !== 'medkit') {
-          state.activeTab = 'medkit';
-          saveStored('neuro_tab_v2', 'medkit');
-          renderTabs();
-        }
-        activeMedSituation = sid;
-        renderMedkitSituations();
-        requestAnimationFrame(() => {
-          const detail = document.getElementById('medkitSituationDetail');
-          const box = (detail && !detail.classList.contains('hidden')) ? detail : document.getElementById('medkitSituationsGrid');
-          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+        returnSituationId = null;
+        openModal(sid);
         return;
       }
       const btn = e.target.closest('[data-dropdown-id]');
@@ -17176,9 +17244,13 @@
       }
       const scnChip = e.target.closest('.scenario-chip');
       if (scnChip) {
-        state.activeScenario = state.activeScenario === scnChip.dataset.scenario ? null : scnChip.dataset.scenario;
+        const opening = state.activeScenario !== scnChip.dataset.scenario;
+        state.activeScenario = opening ? scnChip.dataset.scenario : null;
         saveStored('neuro_scenario', state.activeScenario);
         renderScenarios();
+        if (opening) {
+          smoothScrollToEl(document.getElementById('scenarioResultsBox'));
+        }
         return;
       }
       const scnOpen = e.target.closest('[data-scn-open]');
@@ -17692,12 +17764,18 @@
     }
 
     function setActiveToolTab(tab) {
+      const prev = activeToolTab;
       activeToolTab = tab;
       ['calc', 'compat', 'checklist'].forEach((k) => {
         const panel = document.getElementById('toolPanel' + k.charAt(0).toUpperCase() + k.slice(1));
         if (panel) panel.classList.toggle('hidden', tab !== k);
       });
       document.querySelectorAll('.tool-tab-btn').forEach((b) => {
+        const isCollapse = b.dataset.toolTab === 'none';
+        if (isCollapse) {
+          b.classList.toggle('hidden', tab === 'none');
+          return;
+        }
         const on = b.dataset.toolTab === tab;
         if (on && tab !== 'none') {
           b.className = 'tool-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lilac-600 text-white shadow-sm transition-all';
@@ -17708,6 +17786,10 @@
       if (tab === 'calc') renderCalcResult();
       if (tab === 'compat') renderCompatResult();
       if (tab === 'checklist') renderKitChecklist();
+      if (tab !== 'none' && tab !== prev) {
+        const activePanel = document.getElementById('toolPanel' + tab.charAt(0).toUpperCase() + tab.slice(1));
+        if (activePanel) smoothScrollToEl(activePanel);
+      }
     }
 
     (function initMedkitTools() {
