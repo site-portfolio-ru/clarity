@@ -52,6 +52,9 @@
     header, main, footer {
       max-width: 100%;
     }
+    #siteHeader.header-hidden {
+      transform: translateY(-102%);
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop { animation: fadeIn 0.18s ease-out; }
@@ -131,7 +134,7 @@
   <div id="siteBgScrim" aria-hidden="true"></div>
 
   <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-white dark:bg-[#141022] border-b border-lilac-200/80 dark:border-lilac-900/70 shadow-sm dark:shadow-none transition-colors">
+  <header id="siteHeader" class="sticky top-0 z-30 bg-white dark:bg-[#141022] border-b border-lilac-200/80 dark:border-lilac-900/70 shadow-sm dark:shadow-none transition-[transform,background-color,border-color] duration-300 ease-out will-change-transform">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <!-- Brand -->
       <a href="#top" id="brandHomeLink" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
@@ -17794,6 +17797,64 @@
       });
     })();
 
+
+  
+    // === Smart Auto-Hide Header (scroll down -> hide, scroll up -> reveal; iOS Safari bounce-safe) ===
+    (() => {
+      const hdr = document.getElementById('siteHeader');
+      if (!hdr) return;
+      let lastY = window.scrollY || 0;
+      let ticking = false;
+      let isHidden = false;
+
+      function isHeaderPinned() {
+        if (document.activeElement && document.activeElement.id === 'searchInput') return true;
+        if (searchDropdown && !searchDropdown.classList.contains('hidden')) return true;
+        if (audioPopover && !audioPopover.classList.contains('hidden')) return true;
+        const wpPop = document.getElementById('wallpaperPopover');
+        if (wpPop && !wpPop.classList.contains('hidden')) return true;
+        if (detailModal && !detailModal.classList.contains('hidden')) return true;
+        return false;
+      }
+
+      function setHidden(hide) {
+        if (isHidden === hide) return;
+        isHidden = hide;
+        hdr.classList.toggle('header-hidden', hide);
+      }
+
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          ticking = false;
+          const y = Math.max(0, window.scrollY || 0);
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+          // Always show near top or while interacting with search/popovers
+          if (y <= 50 || isHeaderPinned()) {
+            setHidden(false);
+            lastY = y;
+            return;
+          }
+
+          // Ignore iOS Safari bottom rubber-band bounce
+          if (maxScroll > 0 && y >= maxScroll - 20) {
+            lastY = y;
+            return;
+          }
+
+          const delta = y - lastY;
+          if (delta > 12 && y > 110) {
+            setHidden(true);
+            lastY = y;
+          } else if (delta < -8) {
+            setHidden(false);
+            lastY = y;
+          }
+        });
+      }, { passive: true });
+    })();
 
   </script>
 </body>
