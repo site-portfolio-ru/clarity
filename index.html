@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ясность — Честный справочник по ноотропам, БАДам и добавкам</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ясность" />
+  <meta name="application-name" content="Ясность" />
+  <meta name="theme-color" id="metaThemeColor" content="#ffffff" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -54,6 +64,14 @@
     }
     #siteHeader.header-hidden {
       transform: translateY(-102%);
+    }
+    #medkitGrid > article,
+    #cardsGrid > article,
+    #supplementsGrid > article,
+    #psyGrid > article,
+    #mlmCardsList > article {
+      content-visibility: auto;
+      contain-intrinsic-size: 0 340px;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -236,9 +254,14 @@
                 <div class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Музыка для чтения</div>
                 <div id="audioStatusText" class="text-[11px] text-slate-400 dark:text-slate-400 leading-tight mt-0.5">Выключен · выберите трек</div>
               </div>
-              <button type="button" id="audioStopBtn" class="hidden px-2.5 py-1 rounded-lg bg-lilac-100 dark:bg-lilac-900/70 text-[11px] font-semibold text-lilac-800 dark:text-lilac-200 hover:bg-lilac-200 dark:hover:bg-lilac-800 transition-colors">
-                Стоп
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="audioStopBtn" class="hidden px-2.5 py-1 rounded-lg bg-lilac-100 dark:bg-lilac-900/70 text-[11px] font-semibold text-lilac-800 dark:text-lilac-200 hover:bg-lilac-200 dark:hover:bg-lilac-800 transition-colors">
+                  Стоп
+                </button>
+                <button type="button" id="audioCloseBtn" aria-label="Закрыть меню музыки" class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-[#261f3f] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#322952] transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+              </div>
             </div>
             <div class="space-y-1">
               <button type="button" data-track-id="piano" class="track-opt w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors flex items-center justify-between gap-2">
@@ -314,9 +337,14 @@
                 <div class="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">Фон сайта (10 обоев)</div>
                 <div id="wpActiveLabel" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">Стандартный (без фото)</div>
               </div>
-              <button type="button" id="wpResetBtn" class="px-2.5 py-1 rounded-lg bg-lilac-100 dark:bg-lilac-900/70 text-[11px] font-bold text-lilac-800 dark:text-lilac-200 hover:bg-lilac-200 dark:hover:bg-lilac-800 transition-colors">
-                Сброс
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="wpResetBtn" class="px-2.5 py-1 rounded-lg bg-lilac-100 dark:bg-lilac-900/70 text-[11px] font-bold text-lilac-800 dark:text-lilac-200 hover:bg-lilac-200 dark:hover:bg-lilac-800 transition-colors">
+                  Сброс
+                </button>
+                <button type="button" id="wpCloseBtn" aria-label="Закрыть выбор обоев" class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-[#261f3f] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#322952] transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+              </div>
             </div>
             <div id="wallpaperGrid" class="grid grid-cols-2 gap-2"></div>
             <div class="pt-2 border-t border-lilac-100 dark:border-lilac-900/60 space-y-1">
@@ -510,7 +538,13 @@
           </div>
           <button type="button" id="clearMedSitBtn" class="hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-lilac-100 dark:bg-lilac-900/60 text-lilac-700 dark:text-lilac-200 hover:bg-lilac-200 transition-colors">Свернуть</button>
         </div>
-        <div id="medkitSituationsGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        <div id="medkitSituationsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        <div class="mt-3 flex justify-center">
+          <button type="button" id="toggleMedSitBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-lilac-50 dark:bg-[#1f1a33] text-lilac-700 dark:text-lilac-200 border border-lilac-200/80 dark:border-lilac-800/70 hover:bg-lilac-100 dark:hover:bg-[#2a2245] transition-colors">
+            <span id="toggleMedSitLabel">Показать все 20 ситуаций</span>
+            <span id="toggleMedSitArrow" aria-hidden="true">▾</span>
+          </button>
+        </div>
         <div id="medkitSituationDetail" class="hidden mt-4 pt-4 border-t border-lilac-100 dark:border-lilac-900/50"></div>
       </div>
 
@@ -2990,6 +3024,8 @@
       document.documentElement.classList.toggle('dark', isDark);
       themeIconMoon.classList.toggle('hidden', isDark);
       themeIconSun.classList.toggle('hidden', !isDark);
+      const tc = document.getElementById('metaThemeColor');
+      if (tc) tc.setAttribute('content', isDark ? '#141022' : '#ffffff');
     }
 
     function renderMusicButton() {
@@ -4678,7 +4714,7 @@
   },
   {
     "id": "sit-wound",
-    "icon": "bandaid",
+    "icon": "shield-plus",
     "title": "Порезался, содрал колено или натёр мозоль",
     "sub": "Обработать чисто и заживить быстрее",
     "badge": "Без боли",
@@ -15652,13 +15688,39 @@
       return escapeHtml(text).replace(/\{\{(med-[a-z0-9-]+)\}\}/g, (m, id) => makeMedChip(id));
     }
 
+    let medSituationsExpanded = false;
+    const TOP_MED_SIT_IDS = ['sit-377', 'sit-throat', 'sit-pain', 'sit-poison'];
+
     function renderMedkitSituations() {
       const grid = document.getElementById('medkitSituationsGrid');
       const detail = document.getElementById('medkitSituationDetail');
       const clearBtn = document.getElementById('clearMedSitBtn');
+      const toggleBtn = document.getElementById('toggleMedSitBtn');
+      const toggleLbl = document.getElementById('toggleMedSitLabel');
+      const toggleArr = document.getElementById('toggleMedSitArrow');
       if (!grid || !detail) return;
 
-      grid.innerHTML = MEDKIT_SITUATIONS.map((s) => {
+      if (activeMedSituation && !TOP_MED_SIT_IDS.includes(activeMedSituation)) {
+        medSituationsExpanded = true;
+      }
+
+      const visibleSits = medSituationsExpanded
+        ? MEDKIT_SITUATIONS
+        : MEDKIT_SITUATIONS.filter((s) => TOP_MED_SIT_IDS.includes(s.id));
+
+      if (toggleLbl && toggleArr) {
+        toggleLbl.textContent = medSituationsExpanded
+          ? 'Свернуть до 4 главных'
+          : 'Показать все ' + MEDKIT_SITUATIONS.length + ' ситуаций';
+        toggleArr.textContent = medSituationsExpanded ? '▴' : '▾';
+      }
+      if (toggleBtn) {
+        grid.className = medSituationsExpanded
+          ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5'
+          : 'grid grid-cols-2 lg:grid-cols-4 gap-2.5';
+      }
+
+      grid.innerHTML = visibleSits.map((s) => {
         const active = s.id === activeMedSituation;
         return `
           <button
@@ -16281,7 +16343,7 @@
         return `
           <article data-psy-open="${p.id}" class="group cursor-pointer bg-white dark:bg-[#171326] rounded-3xl border ${isHighRisk ? 'border-rose-200/80 dark:border-rose-900/60' : 'border-lilac-200/80 dark:border-lilac-900/60'} overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col">
             <div class="relative aspect-video bg-slate-100 dark:bg-[#1f1a33] overflow-hidden">
-              ${img ? `<img src="${img}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">` : ''}
+              ${img ? `<img src="${img}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">` : ''}
               <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md shadow-sm ${p.rxClass}">${escapeHtml(p.rxBadge)}</span>
               </div>
@@ -16494,19 +16556,40 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    const renderedTabs = { medkit: false, nootropics: false, supplements: false, mlm: false, psychopharma: false };
+
+    function ensureTabRendered(tabName, force) {
+      if (!force && renderedTabs[tabName]) return;
+      renderedTabs[tabName] = true;
+      if (tabName === 'medkit') {
+        renderMedkitCards();
+      } else if (tabName === 'nootropics') {
+        renderGroupPreviews();
+        renderFilterChips();
+        renderCards();
+      } else if (tabName === 'supplements') {
+        renderSupplements();
+        renderShelf();
+      } else if (tabName === 'mlm') {
+        renderMlmCards();
+      } else if (tabName === 'psychopharma') {
+        renderPsychoCards();
+      }
+    }
+
+    function invalidateHiddenTabs() {
+      Object.keys(renderedTabs).forEach((k) => {
+        if (k !== state.activeTab) renderedTabs[k] = false;
+      });
+    }
+
     function renderAll() {
       applyTheme();
       renderMusicButton();
       renderModeControls();
       renderTabs();
-      renderGroupPreviews();
-      renderFilterChips();
-      renderMedkitCards();
-      renderCards();
-      renderSupplements();
-      renderMlmCards();
-      renderPsychoCards();
-      renderShelf();
+      invalidateHiddenTabs();
+      ensureTabRendered(state.activeTab, true);
       renderScenarios();
       renderModal(false);
     }
@@ -16535,7 +16618,7 @@
       state.activeTab = tabName;
       saveStored('neuro_tab_v2', tabName);
       renderTabs();
-      if (tabName === 'psychopharma' || state.search.trim().length > 0) renderActiveTabGrid();
+      ensureTabRendered(tabName, state.search.trim().length > 0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -16803,11 +16886,19 @@
       if (sitBtn) {
         const sid = sitBtn.dataset.dropdownSit;
         searchDropdown.classList.add('hidden');
-        if (typeof switchMainTab === 'function') switchMainTab('medkit');
+        if (searchInput) searchInput.blur();
+        if (state.activeTab !== 'medkit') {
+          state.activeTab = 'medkit';
+          saveStored('neuro_tab_v2', 'medkit');
+          renderTabs();
+        }
         activeMedSituation = sid;
         renderMedkitSituations();
-        const box = document.getElementById('medkitSituationsGrid');
-        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        requestAnimationFrame(() => {
+          const detail = document.getElementById('medkitSituationDetail');
+          const box = (detail && !detail.classList.contains('hidden')) ? detail : document.getElementById('medkitSituationsGrid');
+          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
         return;
       }
       const btn = e.target.closest('[data-dropdown-id]');
@@ -17864,6 +17955,40 @@
           }
         });
       }, { passive: true });
+    })();
+
+  
+    // === Close buttons for Wallpaper & Audio popovers + Dynamic Standalone PWA Manifest ===
+    (() => {
+      const wpClose = document.getElementById('wpCloseBtn');
+      const wpPop = document.getElementById('wallpaperPopover');
+      const wpBtn = document.getElementById('wallpaperMenuBtn');
+      if (wpClose && wpPop) {
+        wpClose.addEventListener('click', (e) => {
+          e.stopPropagation();
+          wpPop.classList.add('hidden');
+          if (wpBtn) wpBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      const toggleSitBtn = document.getElementById('toggleMedSitBtn');
+      if (toggleSitBtn) {
+        toggleSitBtn.addEventListener('click', () => {
+          medSituationsExpanded = !medSituationsExpanded;
+          renderMedkitSituations();
+        });
+      }
+
+      const audClose = document.getElementById('audioCloseBtn');
+      if (audClose && audioPopover) {
+        audClose.addEventListener('click', (e) => {
+          e.stopPropagation();
+          audioPopover.classList.add('hidden');
+          if (audioMenuBtn) audioMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+
     })();
 
   </script>
