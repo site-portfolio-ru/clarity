@@ -994,10 +994,10 @@
 
       <!-- Filter Pills -->
       <div class="flex flex-wrap items-center gap-2" id="mlmFilterBar">
-        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-lilac-600 text-white transition-colors" data-mlm-filter="all">Все компании (9)</button>
-        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="base">База адекватная (3)</button>
-        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="overpay">Переплата / маркетинг (4)</button>
-        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="danger">Красная зона (2)</button>
+        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-lilac-600 text-white transition-colors" data-mlm-filter="all">Все компании (12)</button>
+        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="base">База адекватная (4)</button>
+        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="overpay">Переплата / маркетинг (5)</button>
+        <button type="button" class="mlm-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1c1730] text-slate-700 dark:text-slate-200 border border-lilac-200 dark:border-lilac-800 transition-colors" data-mlm-filter="danger">Красная зона (3)</button>
       </div>
 
       <!-- 12 Company Cards Grid -->
@@ -1080,7 +1080,7 @@
   <!-- Detail Modal -->
   <div
     id="detailModal"
-    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain"
     role="dialog"
     aria-modal="true"
     aria-labelledby="modalTitle"
@@ -1089,7 +1089,7 @@
 
     <div class="modal-panel relative z-10 bg-white dark:bg-[#171326] w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-lilac-200/70 dark:border-lilac-800/60 flex flex-col overflow-hidden">
       <!-- Modal Header -->
-      <div class="px-5 sm:px-6 py-3.5 border-b border-lilac-100 dark:border-lilac-900/60 flex items-start justify-between gap-3 bg-white dark:bg-[#171326] shrink-0">
+      <div id="modalHeader" class="px-5 sm:px-6 py-3.5 border-b border-lilac-100 dark:border-lilac-900/60 flex items-start justify-between gap-3 bg-white dark:bg-[#171326] shrink-0 touch-manipulation">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-1.5 mb-1.5" id="modalBadges"></div>
           <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight"></h2>
@@ -1116,7 +1116,7 @@
       </div>
 
       <!-- Modal Mode Switcher Bar -->
-      <div class="px-5 sm:px-6 py-2 bg-lilac-50/80 dark:bg-[#1d1730] border-b border-lilac-100 dark:border-lilac-900/60 flex items-center justify-between gap-2 shrink-0">
+      <div id="modalModeBar" class="px-5 sm:px-6 py-2 bg-lilac-50/80 dark:bg-[#1d1730] border-b border-lilac-100 dark:border-lilac-900/60 flex items-center justify-between gap-2 shrink-0 touch-manipulation">
         <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Стиль разбора:</span>
         <div class="inline-flex rounded-lg bg-lilac-200/60 dark:bg-[#130f20] p-0.5">
           <button type="button" data-mode-btn="simple" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all">
@@ -1129,7 +1129,7 @@
       </div>
 
       <!-- Modal Scrollable Body -->
-      <div id="modalBody" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300"></div>
+      <div id="modalBody" class="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300"></div>
     </div>
   </div>
 
@@ -2952,7 +2952,7 @@
     };
 
     const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
-    const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+    const modeButtons = Array.from(document.querySelectorAll('[data-mode-btn]'));
     const filterChips = Array.from(document.querySelectorAll('.filter-chip'));
     const suppFilterChips = Array.from(document.querySelectorAll('.supp-filter-chip'));
     const trackOpts = Array.from(document.querySelectorAll('.track-opt'));
@@ -3171,7 +3171,7 @@
     }
 
     function renderFilterChips() {
-      savedCountBadge.textContent = String(state.savedIds.length);
+      savedCountBadge.textContent = String(SUBSTANCES.filter((s) => state.savedIds.includes(s.id)).length);
       nootropicsCountBadge.textContent = String(SUBSTANCES.length);
 
       filterChips.forEach((chip) => {
@@ -3817,7 +3817,7 @@
     let activeDropdownIndex = -1;
 
     function updateDropdownHighlight() {
-      const btns = searchDropdown.querySelectorAll('[data-dropdown-id]');
+      const btns = searchDropdown.querySelectorAll('[data-dropdown-sit], [data-dropdown-id]');
       btns.forEach((b, i) => {
         b.classList.toggle('bg-lilac-100/80', i === activeDropdownIndex);
         b.classList.toggle('dark:bg-[#2a2145]', i === activeDropdownIndex);
@@ -4027,10 +4027,19 @@
     }
 
     function renderModal(resetScroll = false) {
+      const modalModeBar = document.getElementById('modalModeBar');
       if (!state.openModalId) {
         detailModal.classList.add('hidden');
         document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        document.documentElement.style.overscrollBehavior = '';
         return;
+      }
+      document.documentElement.style.overflow = 'hidden';
+      document.documentElement.style.overscrollBehavior = 'none';
+      if (modalModeBar) {
+        const hideMode = String(state.openModalId).startsWith('sit-') || String(state.openModalId).startsWith('mlm-');
+        modalModeBar.classList.toggle('hidden', hideMode);
       }
 
       if (String(state.openModalId).startsWith('psy-')) {
@@ -4318,7 +4327,7 @@
     function renderSupplements() {
       if (!supplementsGrid) return;
       supplementsCountBadge.textContent = String(SUPPLEMENTS.length);
-      if (suppSavedCountBadge) suppSavedCountBadge.textContent = String(state.savedIds.length);
+      if (suppSavedCountBadge) suppSavedCountBadge.textContent = String(SUPPLEMENTS.filter((s) => state.savedIds.includes(s.id)).length);
       suppFilterChips.forEach((chip) => {
         const isActive = chip.dataset.suppFilter === state.suppFilter;
         chip.className = 'supp-filter-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ' +
@@ -16712,7 +16721,7 @@
       state.mode = newMode;
       saveStored('neuro_mode', newMode);
       renderModeControls();
-      renderCards();
+      renderActiveTabGrid();
       if (state.openModalId) renderModal(false);
     }
 
@@ -16723,12 +16732,32 @@
       refreshIcons();
     }
 
+    function clearGlobalSearch(reRender = true) {
+      clearTimeout(searchDropdownTimer);
+      clearTimeout(searchGridTimer);
+      const hadSearch = Boolean(state.search || (searchInput && searchInput.value));
+      state.search = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.blur();
+      }
+      if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+      if (searchDropdown) {
+        searchDropdown.classList.add('hidden');
+        searchDropdown.innerHTML = '';
+      }
+      activeDropdownIndex = -1;
+      if (reRender && hadSearch) renderActiveTabGrid();
+    }
+
     function setTab(tabName) {
       if (!tabSections[tabName]) return;
+      const hadSearch = state.search.trim().length > 0;
+      if (hadSearch) clearGlobalSearch(false);
       state.activeTab = tabName;
       saveStored('neuro_tab_v2', tabName);
       renderTabs();
-      ensureTabRendered(tabName, state.search.trim().length > 0);
+      ensureTabRendered(tabName, hadSearch);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -16758,6 +16787,9 @@
     }
 
     function openModal(id) {
+      if (audioPopover) audioPopover.classList.add('hidden');
+      const wpPop = document.getElementById('wallpaperPopover');
+      if (wpPop) wpPop.classList.add('hidden');
       state.openModalId = id;
       renderModal(true); // ВСЕГДА сбрасываем скролл в самый верх!
     }
@@ -16772,6 +16804,8 @@
     // Clean Audio Popover Controls (never auto-plays when opening!)
     audioMenuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      const wpPop = document.getElementById('wallpaperPopover');
+      if (wpPop) wpPop.classList.add('hidden');
       const wasClosed = audioPopover.classList.contains('hidden');
       audioPopover.classList.toggle('hidden', !wasClosed);
       audioMenuBtn.setAttribute('aria-expanded', String(wasClosed));
@@ -16911,6 +16945,11 @@
 
     themeToggleBtn.addEventListener('click', toggleTheme);
     modeButtons.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.modeBtn)));
+    detailModal.addEventListener('touchmove', (e) => {
+      if (!e.target.closest('#modalBody')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
     tabButtons.forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
     document.querySelectorAll('[data-jump-tab]').forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.jumpTab)));
 
@@ -16970,7 +17009,7 @@
     });
 
     searchInput.addEventListener('keydown', (e) => {
-      const btns = Array.from(searchDropdown.querySelectorAll('[data-dropdown-id]'));
+      const btns = Array.from(searchDropdown.querySelectorAll('[data-dropdown-sit], [data-dropdown-id]'));
       if (e.key === 'ArrowDown' && btns.length) {
         e.preventDefault();
         activeDropdownIndex = (activeDropdownIndex + 1) % btns.length;
@@ -16983,9 +17022,15 @@
         const target = (activeDropdownIndex >= 0 && btns[activeDropdownIndex]) ? btns[activeDropdownIndex] : btns[0];
         if (target) {
           e.preventDefault();
+          const sid = target.dataset.dropdownSit;
           const id = target.dataset.dropdownId;
-          searchDropdown.classList.add('hidden');
-          openModal(id);
+          clearGlobalSearch(true);
+          if (sid) {
+            returnSituationId = null;
+            openModal(sid);
+          } else if (id) {
+            openModal(id);
+          }
         }
       } else if (e.key === 'Escape') {
         searchDropdown.classList.add('hidden');
@@ -16996,8 +17041,7 @@
       const sitBtn = e.target.closest('[data-dropdown-sit]');
       if (sitBtn) {
         const sid = sitBtn.dataset.dropdownSit;
-        searchDropdown.classList.add('hidden');
-        if (searchInput) searchInput.blur();
+        clearGlobalSearch(true);
         returnSituationId = null;
         openModal(sid);
         return;
@@ -17005,7 +17049,7 @@
       const btn = e.target.closest('[data-dropdown-id]');
       if (!btn) return;
       const id = btn.dataset.dropdownId;
-      searchDropdown.classList.add('hidden');
+      clearGlobalSearch(true);
       openModal(id);
     });
 
@@ -17016,15 +17060,7 @@
     });
 
     clearSearchBtn.addEventListener('click', () => {
-      clearTimeout(searchDropdownTimer);
-      clearTimeout(searchGridTimer);
-      state.search = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.add('hidden');
-      searchDropdown.classList.add('hidden');
-      searchDropdown.innerHTML = '';
-      searchInput.focus();
-      renderActiveTabGrid();
+      clearGlobalSearch(true);
     });
 
     filterChips.forEach((chip) => {
@@ -17038,8 +17074,7 @@
     resetFiltersBtn.addEventListener('click', () => {
       state.group = 'all';
       state.filter = 'all';
-      state.search = '';
-      searchInput.value = '';
+      clearGlobalSearch(false);
       renderGroupPreviews();
       renderFilterChips();
       renderCards();
@@ -17621,7 +17656,7 @@
       { a: ['med-ssri-info'], b: ['med-ibuprofen', 'med-ketorol', 'med-aspirin', 'med-aspirin-cardio'], level: 'caution', title: 'Повышен риск раздражения желудка', text: 'СИОЗС в паре с регулярными НПВС слегка повышают риск желудочных кровотечений; при необходимости длительного НПВС врач часто добавляет Омепразол.' },
       { a: ['med-solodka'], b: ['med-amlo-losartan', 'med-capoten'], level: 'caution', title: 'Солодка мешает контролю давления', text: 'Корень солодки задерживает натрий, вымывает калий и способен повышать давление, ослабляя действие базовых таблеток от гипертонии.' },
       { a: ['med-ibuprofen'], b: ['med-paracetamol'], level: 'ok', title: 'Совместимы: можно чередовать при стойкой температуре', text: 'Ибупрофен и Парацетамол действуют по разным механизмам и не конфликтуют. Если жар не держится до следующей дозы одного препарата, их безопасно чередовать (соблюдая суточный потолок для каждого отдельно).' },
-      { a: ['med-enterosgel', 'med-polisorb', 'med-smecta', 'med-charcoal'], b: ['*'], level: 'caution', title: 'Нужен разрыв минимум 1,5–2 часа!', text: 'Сорбенты (Энтеросгель, Полисорб, Смекта, уголь) работают как губка: если выпить их вместе с другими таблетками (антибиотиками, от давления, жаропонижающими), они впитают лекарство и оно просто не подействует.' },
+      { a: ['med-enterosgel', 'med-polysorb', 'med-silicasorb', 'med-smecta', 'med-charcoal'], b: ['*'], level: 'caution', title: 'Нужен разрыв минимум 1,5–2 часа!', text: 'Сорбенты (Энтеросгель, Полисорб, Смекта, уголь) работают как губка: если выпить их вместе с другими таблетками (антибиотиками, от давления, жаропонижающими), они впитают лекарство и оно просто не подействует.' },
       { a: ['med-ibuprofen', 'med-paracetamol'], b: ['med-amoxiclav', 'med-amoxicillin', 'med-cefixime', 'med-azithromycin', 'med-fosfomycin'], level: 'ok', title: 'Совместимы: можно пить в одном курсе', text: 'Антибиотики не сбивают температуру в первые часы, поэтому на старте лечения безопасно снимать жар и боль Ибупрофеном или Парацетамолом.' }
     ];
 
